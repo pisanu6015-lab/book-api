@@ -1,0 +1,48 @@
+@host = http://localhost:3000/v1
+
+### ดึงรายการทั้งหมด พร้อมกรอง room และ date คาดหวัง 200
+GET {{host}}/bookings?room=R301&date=2026-12-15&page=1&limit=10
+
+### ค้นหาจากชื่อผู้จองแบบไม่สนตัวพิมพ์เล็ก-ใหญ่ คาดหวัง 200
+GET {{host}}/bookings/search?q=SOMCHAI
+
+### อ่านรายตัว คาดหวัง 200
+GET {{host}}/bookings/1
+
+### สร้างการจองใหม่ คาดหวัง 201
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "Arisa Boonma",
+  "date": "2026-12-21",
+  "startHour": 10,
+  "hours": 2
+}
+
+### แก้ไขบางเขตข้อมูล คาดหวัง 200
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{
+  "hours": 3
+}
+
+### ลบการจอง คาดหวัง 204
+DELETE {{host}}/bookings/1
+
+### ข้อมูลผิด 1: date ผิดรูปแบบ คาดหวัง 400
+GET {{host}}/bookings?date=15-12-2026
+
+### ข้อมูลผิด 2: startHour อยู่นอกช่วง 8-18 คาดหวัง 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "Invalid Hour",
+  "date": "2026-12-22",
+  "startHour": 20,
+  "hours": 1
+}
